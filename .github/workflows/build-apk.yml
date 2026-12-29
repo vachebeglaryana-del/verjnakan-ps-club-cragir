@@ -29,6 +29,34 @@ jobs:
             cp index.html android/app/src/main/assets/www/
           fi
 
+      - name: Generate app icons
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+          if [ -f icon.png ]; then
+            SRC="icon.png"
+          elif [ -f logo.png ]; then
+            SRC="logo.png"
+          elif [ -f 1000022682.jpg ]; then
+            SRC="1000022682.jpg"
+          else
+            convert -size 512x512 xc:'#0b0f19' \
+              -fill '#2563eb' -draw "roundrectangle 48,48 464,464 96,96" \
+              -fill '#ffffff' -gravity center -pointsize 120 -annotate +0-20 "PS" \
+              -pointsize 56 -annotate +0+95 "CLUB" \
+              /tmp/fallback_icon.png
+            SRC="/tmp/fallback_icon.png"
+          fi
+
+          for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            dir="${pair%%:*}"
+            sz="${pair##*:}"
+            mkdir -p "android/app/src/main/$dir"
+            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/$dir/ic_launcher.png"
+            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/$dir/ic_launcher_round.png"
+          done
+
       - name: Setup Gradle Wrapper
         uses: gradle/actions/setup-gradle@v3
         with:
