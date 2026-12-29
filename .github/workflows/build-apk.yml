@@ -25,11 +25,11 @@ jobs:
           mkdir -p android/app/src/main/assets/www
           if [ -f www/index.html ]; then
             cp -r www/* android/app/src/main/assets/www/
-          else
+          elif [ -f index.html ]; then
             cp index.html android/app/src/main/assets/www/
           fi
 
-      - name: Generate app icons
+      - name: Generate app icons into res/mipmap-*
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
@@ -52,9 +52,9 @@ jobs:
           for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
             dir="${pair%%:*}"
             sz="${pair##*:}"
-            mkdir -p "android/app/src/main/$dir"
-            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/$dir/ic_launcher.png"
-            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/$dir/ic_launcher_round.png"
+            mkdir -p "android/app/src/main/res/$dir"
+            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/res/$dir/ic_launcher.png"
+            convert "$SRC" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "android/app/src/main/res/$dir/ic_launcher_round.png"
           done
 
       - name: Setup Gradle Wrapper
