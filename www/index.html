@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PS Club" />
+  <meta name="application-name" content="PS Club Մենեջեր" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>PS Club Մենեջեր — 7 Սենյակ, Բար, Գներ</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --surface-3: #232f48;
+      --border: rgba(148, 163, 184, 0.15);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-glow: rgba(59, 130, 246, 0.28);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.13);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top center, #162344 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Armenian", "Helvetica Neue", Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .rate-pill, .install-pill {
+      appearance: none;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 11px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .rate-pill {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .install-pill {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+      color: #fff;
+    }
+
+    .install-pill.hidden { display: none; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(15, 22, 37, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 540px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .room-picker-strip {
+      display: flex; gap: 7px; overflow-x: auto;
+      padding: 2px 1px 8px; margin-bottom: 8px; scrollbar-width: none;
+    }
+    .room-picker-strip::-webkit-scrollbar { display: none; }
+
+    .rp-pill {
+      appearance: none; border: 1px solid var(--border); background: var(--surface);
+      color: #cbd5e1; border-radius: 12px; padding: 8px 12px; font-size: 12.5px;
+      font-weight: 800; white-space: nowrap; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .rp-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+    .rp-pill.is-active .dot { background: var(--success); }
+    .rp-pill.selected {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-color: rgba(96, 165, 250, 0.7); color: #fff;
+    }
+
+    .bar-search-wrap { margin-bottom: 10px; }
+
+    .yandex-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; padding-bottom: 72px;
+    }
+
+    .y-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px; display: flex;
+      flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .y-card.in-cart { border-color: rgba(59, 130, 246, 0.55); }
+
+    .y-thumb {
+      width: 100%; height: 72px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; position: relative;
+    }
+    .y-qty-badge {
+      position: absolute; top: 6px; right: 6px;
+      background: var(--success); color: #052e16;
+      font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    }
+
+    .y-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.25; min-height: 34px; }
+    .y-price { font-size: 15.5px; font-weight: 900; color: #34d399; font-variant-numeric: tabular-nums; }
+
+    .y-add-btn {
+      appearance: none; width: 100%; border: none; border-radius: 11px;
+      background: var(--surface-2); color: #f8fafc; font-size: 13.5px;
+      font-weight: 800; padding: 9px 8px; cursor: pointer;
+    }
+
+    .y-stepper {
+      display: grid; grid-template-columns: 36px 1fr 36px; align-items: center;
+      background: linear-gradient(135deg, #2563eb, #3b82f6); border-radius: 11px; overflow: hidden;
+    }
+    .y-stepper button {
+      appearance: none; border: none; background: transparent; color: #fff;
+      font-size: 18px; font-weight: 800; height: 36px; cursor: pointer;
+    }
+    .y-stepper span { text-align: center; color: #fff; font-size: 14px; font-weight: 900; }
+
+    .bar-cart-bar {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 24px); max-width: 516px;
+      background: linear-gradient(135deg, #059669, #10b981); color: #fff;
+      border: none; border-radius: 15px; padding: 12px 15px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35);
+      cursor: pointer; z-index: 35; font-size: 14px; font-weight: 800;
+    }
+    .bar-cart-bar.hidden { display: none; }
+    .bar-cart-bar .bc-sub { font-size: 11.5px; font-weight: 600; opacity: 0.92; }
+    .bar-cart-bar .bc-total { font-size: 17px; font-weight: 900; white-space: nowrap; }
+
+    .nav-btn {
+      appearance: none; border: none; background: transparent; color: var(--text-muted);
+      padding: 7px 2px; border-radius: 12px; font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; position: relative;
+    }
+    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-btn.active { color: #60a5fa; background: rgba(59, 130, 246, 0.13); }
+
+    .nav-badge {
+      position: absolute; top: 3px; right: calc(50% - 19px);
+      background: var(--success); color: #052e16; font-size: 10px; font-weight: 900;
+      min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-badge.hidden { display: none; }
+    .panel.hidden { display: none; }
+
+    .status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mini-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 8px; text-align: center;
+    }
+    .mini-stat .k { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 3px; }
+    .mini-stat .v { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .mini-stat .v.green { color: #34d399; }
+    .mini-stat .v.blue { color: #60a5fa; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px; margin-bottom: 11px;
+    }
+    .card-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 9px;
+    }
+    .card-label small { color: var(--text-muted); font-weight: 500; font-size: 11.5px; }
+
+    .rooms-list { display: flex; flex-direction: column; gap: 10px; }
+    .room-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px;
+    }
+    .room-card.active {
+      background: linear-gradient(150deg, #132344 0%, #101b33 70%, #0f2422 100%);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .room-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .room-name-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
+    .room-card.active .status-dot { background: var(--success); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    .room-name { font-size: 15.5px; font-weight: 800; }
+    .room-state-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); color: var(--text-muted);
+    }
+    .room-card.active .room-state-badge { background: var(--success-bg); color: #6ee7b7; }
+    .room-rate-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: #93c5fd; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    }
+
+    .room-metrics { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 0 8px; }
+    .room-timer { font-size: 27px; font-weight: 900; font-variant-numeric: tabular-nums; color: #f8fafc; }
+    .room-money { text-align: right; }
+    .room-money .total { font-size: 22px; font-weight: 900; color: #34d399; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .room-money .sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .room-items-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .order-chip {
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #dbeafe; font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+    }
+
+    .room-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .room-actions.single { grid-template-columns: 1fr; }
+
+    .btn {
+      appearance: none; border: none; border-radius: 12px; font-size: 14px; font-weight: 800;
+      padding: 11px 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-start { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; }
+    .btn-finish { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-secondary { background: rgba(148, 163, 184, 0.14); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-danger { background: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12.5px; padding: 8px 12px; }
+
+    .room-sub-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--text-muted); }
+    .text-link-btn { appearance: none; border: none; background: transparent; color: #93c5fd; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    .input-group { position: relative; display: flex; align-items: center; }
+    .num-input, .text-input, .small-input {
+      width: 100%; background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); font-size: 15px; font-weight: 700; padding: 10px 12px; outline: none;
+    }
+    .num-input { font-size: 20px; font-weight: 800; padding: 11px 56px 11px 14px; }
+    .input-suffix { position: absolute; right: 14px; color: var(--text-muted); font-size: 13.5px; font-weight: 700; pointer-events: none; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .chip {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: #cbd5e1; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .chip.active { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.6); color: #93c5fd; }
+
+    .round-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .round-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text-muted); font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 10px; cursor: pointer;
+    }
+    .round-btn.active { background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.6); color: #93c5fd; }
+
+    .row-price-cost { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .field-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .actions-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+
+    .product-list { display: flex; flex-direction: column; gap: 8px; }
+    .product-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .product-info { min-width: 0; flex: 1; }
+    .product-name { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+    .product-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .product-sub .profit { color: #34d399; font-weight: 700; }
+    .product-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: #e2e8f0; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn.del { background: var(--danger-bg); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .summary-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .summary-box .k { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 3px; }
+    .summary-box .v { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .summary-box .v.green { color: #34d399; }
+    .summary-box .v.blue { color: #60a5fa; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .section-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+
+    .history-list { display: flex; flex-direction: column; gap: 9px; }
+    .history-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .h-left { min-width: 0; flex: 1; }
+    .h-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+    .h-tag { background: rgba(59, 130, 246, 0.2); color: #93c5fd; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .h-meta { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+    .h-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .h-price { font-size: 16.5px; font-weight: 900; color: #34d399; font-variant-numeric: tabular-nums; text-align: right; }
+
+    .empty-state {
+      background: var(--surface); border: 1px dashed rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius); padding: 28px 16px; text-align: center; color: var(--text-muted); font-size: 13.5px; line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal-backdrop.center { align-items: center; padding: 16px; }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal {
+      width: 100%; max-width: 540px; max-height: 86dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; padding: 18px 15px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+    .modal-backdrop.center .modal { max-width: 380px; border-radius: 18px; padding: 18px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+
+    .qty-row {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      appearance: none; border: none; background: var(--surface-3); color: #fff;
+      width: 32px; height: 32px; border-radius: 9px; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .qty-btn.plus { background: var(--primary-dark); }
+    .qty-val { min-width: 22px; text-align: center; font-size: 15px; font-weight: 800; }
+
+    .bill-lines { background: var(--surface-2); border-radius: 13px; padding: 12px; margin: 10px 0 12px; font-size: 13.5px; }
+    .bill-line { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+    .bill-line:last-child { border-bottom: none; }
+    .bill-total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 2px 14px; font-size: 15px; font-weight: 800; }
+    .bill-total .amt { font-size: 28px; font-weight: 900; color: #34d399; }
+
+    .toast {
+      position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px));
+      transform: translateX(-50%) translateY(-16px); background: #1e293b;
+      border: 1px solid rgba(52, 211, 153, 0.45); color: #f8fafc; padding: 9px 15px;
+      border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="5"></rect>
+            <path d="M6 12h4"></path>
+            <path d="M8 10v4"></path>
+            <circle cx="15.5" cy="11" r="0.8" fill="white"></circle>
+            <circle cx="18" cy="13" r="0.8" fill="white"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PS Club Մենեջեր</div>
+          <div class="brand-sub">7 սենյակ • Բար • Թայմեր • Հաշիվ</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installAppBtn" type="button" class="install-pill hidden">Տեղադրել</button>
+        <button id="headerRatePill" type="button" class="rate-pill">1,000 ֏ / ժ</button>
+      </div>
+    </header>
+
+    <section id="panel-rooms" class="panel">
+      <div class="status-strip">
+        <div class="mini-stat"><div class="k">Ակտիվ սենյակ</div><div id="activeRoomsCount" class="v blue">0 / 7</div></div>
+        <div class="mini-stat"><div class="k">Ընթացիկ գումար</div><div id="activeLiveSum" class="v">0 ֏</div></div>
+        <div class="mini-stat"><div class="k">Օրվա հասույթ</div><div id="roomsTodaySum" class="v green">0 ֏</div></div>
+      </div>
+      <div id="roomsList" class="rooms-list"></div>
+    </section>
+
+    <section id="panel-bar" class="panel hidden">
+      <div class="card" style="padding:10px 12px; margin-bottom:10px;">
+        <div class="card-label" style="margin-bottom:6px;">
+          <span>Ընտրիր սենյակը</span>
+          <small id="barRoomStatusHint">Ակտիվ է / Ազատ է</small>
+        </div>
+        <div id="barRoomPicker" class="room-picker-strip"></div>
+      </div>
+      <div class="bar-search-wrap">
+        <input id="barSearchInput" class="text-input" type="search" placeholder="Որոնել ապրանք (օր․ Կոլա, Չիպս)․․․" />
+      </div>
+      <div id="barGrid" class="yandex-grid"></div>
+    </section>
+
+    <button id="barCartBtn" type="button" class="bar-cart-bar hidden">
+      <div style="text-align:left;">
+        <div id="barCartTitle">Սենյակ 1 — Հաշիվը</div>
+        <div id="barCartSub" class="bc-sub">Սեղմիր ընդհանուր հաշիվը տեսնելու համար</div>
+      </div>
+      <div id="barCartTotal" class="bc-total">0 ֏</div>
+    </button>
+
+    <section id="panel-products" class="panel hidden">
+      <div class="card">
+        <div class="card-label">
+          <span id="prodFormTitle">Ավելացնել նոր ապրանք</span>
+          <small>Մենյու և գներ</small>
+        </div>
+        <input id="prodNameInput" class="text-input" type="text" placeholder="Ապրանքի անունը (օր.՝ Կոլա 0.5լ, Չիպս)" />
+        <div class="row-price-cost">
+          <div>
+            <label class="field-label" for="prodPriceInput">Վաճառքի գին (֏)</label>
+            <input id="prodPriceInput" class="small-input" type="number" inputmode="numeric" min="0" step="50" placeholder="500" />
+          </div>
+          <div>
+            <label class="field-label" for="prodCostInput">Արժեք / ինքնարժեք (ըստ ցանկ.)</label>
+            <input id="prodCostInput" class="small-input" type="number" inputmode="numeric" min="0" step="50" placeholder="350" />
+          </div>
+        </div>
+        <div class="actions-row" style="margin-top: 10px;">
+          <button type="button" id="saveProdBtn" class="btn btn-start">Ավելացնել ապրանք</button>
+          <button type="button" id="cancelProdEditBtn" class="btn btn-secondary" style="display:none;">Չեղարկել</button>
+        </div>
+      </div>
+      <div class="section-head"><h2>Ապրանքների ցանկ (<span id="prodCount">0</span>)</h2></div>
+      <div id="productsList" class="product-list"></div>
+    </section>
+
+    <section id="panel-history" class="panel hidden">
+      <div class="summary-grid">
+        <div class="summary-box"><div class="k">Ընդհանուր հասույթ</div><div id="sumTotal" class="v green">0 ֏</div></div>
+        <div class="summary-box"><div class="k">Խաղերի գումար</div><div id="sumGame" class="v blue">0 ֏</div></div>
+        <div class="summary-box"><div class="k">Ապրանքների վաճառք</div><div id="sumItems" class="v">0 ֏</div></div>
+        <div class="summary-box"><div class="k">Հաշվարկների քանակ</div><div id="sumCount" class="v">0</div></div>
+      </div>
+      <div class="section-head">
+        <h2>Պատմություն</h2>
+        <button type="button" id="clearHistoryBtn" class="btn btn-danger">Մաքրել բոլորը</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Հիմնական բաժիններ">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="rooms">
+        <span id="navActiveBadge" class="nav-badge hidden">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="3"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>
+        <span>Սենյակներ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        <span>Բար</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        <span>Գներ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>
+        <span>Պատմություն</span>
+      </button>
+    </div>
+  </nav>
+  <!-- Modals -->
+  <div id="orderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="orderModalTitle">Ապրանքներ</h3><button type="button" class="icon-btn" id="closeOrderModal">×</button></div>
+      <div id="orderModalBody"></div>
+      <button type="button" class="btn btn-finish" id="doneOrderModal" style="width:100%; margin-top: 8px;">Պատրաստ է</button>
+    </div>
+  </div>
+
+  <div id="roomEditModal" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="roomEditTitle">Սենյակի կարգավորում</h3><button type="button" class="icon-btn" id="closeRoomEditModal">×</button></div>
+      <div style="margin-bottom: 12px;">
+        <label class="field-label" for="roomNameInput">Սենյակի անունը</label>
+        <input id="roomNameInput" class="text-input" type="text" />
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label class="field-label" for="roomRateInput">1 ժամի գինը (֏)</label>
+        <input id="roomRateInput" class="small-input" type="number" inputmode="numeric" min="0" step="50" />
+      </div>
+      <div id="roomStartWrap" style="margin-bottom: 14px;">
+        <label class="field-label" for="roomStartEditInput">Սկսելու ժամը</label>
+        <input id="roomStartEditInput" class="small-input" type="time" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="cancelRoomEditBtn" class="btn btn-secondary">Չեղարկել</button>
+        <button type="button" id="saveRoomEditBtn" class="btn btn-start">Պահպանել</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="billModal" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="billTitle">Սենյակի հաշիվը</h3><button type="button" class="icon-btn" id="closeBillModal">×</button></div>
+      <div id="billLines" class="bill-lines"></div>
+      <div class="bill-total"><span>Ընդհանուր վճարման</span><span id="billGrandTotal" class="amt">0 ֏</span></div>
+      <button type="button" id="copyBillBtn" class="btn btn-secondary" style="width:100%; margin-bottom:8px;">Պատճենել հաշիվը</button>
+      <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:8px;">
+        <button type="button" id="keepRunningBtn" class="btn btn-secondary">Շարունակել</button>
+        <button type="button" id="confirmPayBtn" class="btn btn-finish">Վճարված է / Փակել</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Մաքրե՞լ ամբողջ պատմությունը</h3>
+      <p style="margin:0 0 16px; font-size:13.5px; color:var(--text-muted);">Բոլոր պահպանված հաշվարկները կջնջվեն։</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="modalCancel" class="btn btn-secondary">Չեղարկել</button>
+        <button type="button" id="modalConfirm" class="btn btn-danger" style="font-size:14px; padding:12px;">Այո, մաքրել</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="globalRateModal" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3>Ժամի ընդհանուր գինը</h3><button type="button" class="icon-btn" id="closeGlobalRateModal">×</button></div>
+      <div style="margin-bottom: 10px;">
+        <label class="field-label" for="globalRateInput">1 ժամի գինը (֏)</label>
+        <div class="input-group">
+          <input id="globalRateInput" class="num-input" type="number" inputmode="numeric" min="0" step="50" value="1000" />
+          <span class="input-suffix">֏ / ժ</span>
+        </div>
+        <div class="chips" id="globalRatePresets">
+          <button type="button" class="chip" data-rate="800">800</button>
+          <button type="button" class="chip" data-rate="1000">1,000</button>
+          <button type="button" class="chip" data-rate="1200">1,200</button>
+          <button type="button" class="chip" data-rate="1500">1,500</button>
+          <button type="button" class="chip" data-rate="2000">2,000</button>
+        </div>
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label class="field-label">Հաշվի կլորացում</label>
+        <div class="round-row" id="globalRoundGroup">
+          <button type="button" class="round-btn" data-round="1">Ճշգրիտ</button>
+          <button type="button" class="round-btn" data-round="50">Կլոր 50 ֏</button>
+          <button type="button" class="round-btn" data-round="100">Կլոր 100 ֏</button>
+        </div>
+      </div>
+      <button type="button" id="saveGlobalRateBtn" class="btn btn-start" style="width:100%;">Պահպանել</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // PWA Manifest & Service Worker setup
+    (function setupPWA() {
+      const iconSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+        '<rect width="192" height="192" rx="42" fill="#2563eb"/>' +
+        '<rect x="24" y="54" width="144" height="84" rx="34" fill="none" stroke="#fff" stroke-width="12"/>' +
+        '<path d="M56 96h28M70 82v28" stroke="#fff" stroke-width="12" stroke-linecap="round"/>' +
+        '<circle cx="128" cy="86" r="8" fill="#fff"/><circle cx="144" cy="106" r="8" fill="#fff"/>' +
+        '</svg>'
+      );
+      const iconUrl = 'data:image/svg+xml,' + iconSvg;
+      const manifest = {
+        name: 'PS Club Մենեջեր',
+        short_name: 'PS Club',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b0f19',
+        theme_color: '#0b0f19',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE = 'ps-club-pwa-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./']).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => caches.match(e.request).then((r) => r || caches.match('./')))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
+    (function () {
+      const STORAGE_KEY = 'ps_club_manager_v2';
+      const defaultProducts = [
+        { id: 'p_cola', name: 'Կոլա (0.5լ)', price: 500, cost: 350 },
+        { id: 'p_water', name: 'Ջուր (0.5լ)', price: 250, cost: 150 },
+        { id: 'p_energy', name: 'Էներգետիկ (Red Bull)', price: 1000, cost: 700 },
+        { id: 'p_chips', name: 'Չիպս', price: 700, cost: 450 },
+        { id: 'p_coffee', name: 'Կոֆե', price: 400, cost: 200 },
+        { id: 'p_tea', name: 'Թեյ', price: 300, cost: 100 },
+        { id: 'p_joy', name: '+1 Ջոյստիկ', price: 500, cost: 0 }
+      ];
+
+      function createDefaultRooms(rate) {
+        return Array.from({ length: 7 }, (_, i) => ({
+          id: i + 1, name: 'Սենյակ ' + (i + 1), rate, active: false, startTs: null, items: {}
+        }));
+      }
+
+      const state = {
+        rate: 1000, rounding: 50, rooms: createDefaultRooms(1000),
+        products: defaultProducts.map((p) => ({ ...p })), history: []
+      };
+
+      let editingProductId = null, orderRoomId = null, editRoomId = null, billRoomId = null, billSnapshot = null;
+      let selectedBarRoomId = 1, barSearchQuery = '', deferredInstallPrompt = null;
+
+      const installBtn = document.getElementById('installAppBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!saved) return;
+          if (typeof saved.rate === 'number') state.rate = saved.rate;
+          if ([1, 50, 100].includes(saved.rounding)) state.rounding = saved.rounding;
+          if (Array.isArray(saved.rooms) && saved.rooms.length === 7) state.rooms = saved.rooms;
+          if (Array.isArray(saved.products)) state.products = saved.products;
+          if (Array.isArray(saved.history)) state.history = saved.history;
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rate: state.rate, rounding: state.rounding, rooms: state.rooms, products: state.products, history: state.history
+          }));
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      const toastEl = document.getElementById('toast');
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const fmtAMD = (n) => Math.round(Number(n) || 0).toLocaleString('en-US') + ' ֏';
+      const roundAmt = (v) => (!state.rounding || state.rounding <= 1) ? Math.round(v) : Math.round(v / state.rounding) * state.rounding;
+      const fmtHMS = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        return [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map((x)=>String(x).padStart(2,'0')).join(':');
+      };
+      const fmtDurationMin = (m) => {
+        const t = Math.max(0, Math.round(m)), h = Math.floor(t/60), r = t%60;
+        return h === 0 ? r + ' ր' : r === 0 ? h + ' ժ' : h + ' ժ ' + r + ' ր';
+      };
+      const fmtTimeFromTs = (ts) => {
+        const d = new Date(ts);
+        return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      };
+      const getNowHHMM = () => fmtTimeFromTs(Date.now());
+      const parseHHMM = (v) => {
+        if (!v || !/^\d{2}:\d{2}$/.test(v)) return null;
+        const [h,m] = v.split(':').map(Number);
+        return h*60 + m;
+      };
+      const getRoomItemsList = (r) => Object.entries(r.items || {}).filter(([,it]) => it && it.qty > 0).map(([id,it]) => ({ id, ...it }));
+      const getRoomItemsTotal = (r) => getRoomItemsList(r).reduce((s,it) => s + (Number(it.price)||0)*it.qty, 0);
+      function getRoomLive(r, nowTs) {
+        if (!r.active || !r.startTs) return { elapsedMs: 0, gameRaw: 0, itemsTotal: 0, grandTotal: 0 };
+        const elapsedMs = Math.max(0, nowTs - r.startTs);
+        const gameRaw = (elapsedMs / 3600000) * (Number(r.rate) || 0);
+        const itemsTotal = getRoomItemsTotal(r);
+        return { elapsedMs, gameRaw, itemsTotal, grandTotal: roundAmt(gameRaw + itemsTotal) };
+      }
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      function switchTab(tab) {
+        navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        ['rooms','bar','products','history'].forEach((id) => document.getElementById('panel-'+id).classList.toggle('hidden', id !== tab));
+        if (tab === 'bar') renderBar(); else document.getElementById('barCartBtn').classList.add('hidden');
+      }
+      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      const globalRateModal = document.getElementById('globalRateModal');
+      const globalRateInput = document.getElementById('globalRateInput');
+      document.getElementById('headerRatePill').addEventListener('click', () => {
+        globalRateInput.value = state.rate;
+        document.querySelectorAll('#globalRatePresets .chip').forEach((b) => b.classList.toggle('active', Number(b.dataset.rate) === state.rate));
+        document.querySelectorAll('#globalRoundGroup .round-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.round) === state.rounding));
+        globalRateModal.classList.remove('hidden');
+      });
+      document.getElementById('closeGlobalRateModal').addEventListener('click', () => globalRateModal.classList.add('hidden'));
+      document.getElementById('globalRatePresets').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-rate]'); if (!b) return;
+        globalRateInput.value = b.dataset.rate;
+      });
+      document.getElementById('globalRoundGroup').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-round]'); if (!b) return;
+        state.rounding = Number(b.dataset.round);
+        document.querySelectorAll('#globalRoundGroup .round-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+      document.getElementById('saveGlobalRateBtn').addEventListener('click', () => {
+        const val = parseFloat(globalRateInput.value);
+        if (!isNaN(val) && val >= 0) { state.rate = val; state.rooms.forEach((r) => { if (!r.active) r.rate = state.rate; }); }
+        saveState(); renderRooms(); renderBar(); globalRateModal.classList.add('hidden'); showToast('Գինը պահպանվեց');
+      });
+
+      function updateSummaryStrip(nowTs) {
+        document.getElementById('headerRatePill').textContent = fmtAMD(state.rate).replace(' ֏','') + ' ֏ / ժ';
+        const activeRooms = state.rooms.filter((r) => r.active);
+        document.getElementById('activeRoomsCount').textContent = activeRooms.length + ' / 7';
+        document.getElementById('activeLiveSum').textContent = fmtAMD(activeRooms.reduce((a,r)=>a+getRoomLive(r,nowTs).grandTotal,0));
+        document.getElementById('roomsTodaySum').textContent = fmtAMD(state.history.reduce((a,h)=>a+(Number(h.total)||0),0));
+        const badge = document.getElementById('navActiveBadge');
+        badge.textContent = activeRooms.length; badge.classList.toggle('hidden', activeRooms.length === 0);
+      }
+
+      const roomsListEl = document.getElementById('roomsList');
+      function renderRooms() {
+        const nowTs = Date.now();
+        roomsListEl.innerHTML = state.rooms.map((room) => {
+          const live = getRoomLive(room, nowTs);
+          const items = getRoomItemsList(room);
+          const itemsCount = items.reduce((s,it)=>s+it.qty,0);
+          const chips = items.length ? '<div class="room-items-chips">' + items.map((it)=>'<span class="order-chip">'+esc(it.name)+' ×'+it.qty+'</span>').join('') + '</div>' : '';
+          if (!room.active) {
+            return `<div class="room-card"><div class="room-top"><div class="room-name-wrap"><span class="status-dot"></span><span class="room-name">${esc(room.name)}</span><span class="room-state-badge">Ազատ</span></div><button type="button" class="room-rate-btn" data-action="edit-room" data-id="${room.id}">${fmtAMD(room.rate)}/ժ</button></div><div class="room-actions single"><button type="button" class="btn btn-start" data-action="start-room" data-id="${room.id}">Սկսել թայմերը</button></div></div>`;
+          }
+          return `<div class="room-card active"><div class="room-top"><div class="room-name-wrap"><span class="status-dot"></span><span class="room-name">${esc(room.name)}</span><span class="room-state-badge">Ակտիվ</span></div><button type="button" class="room-rate-btn" data-action="edit-room" data-id="${room.id}">${fmtAMD(room.rate)}/ժ</button></div><div class="room-metrics"><div class="room-timer" data-timer-id="${room.id}">${fmtHMS(live.elapsedMs)}</div><div class="room-money"><div class="total" data-total-id="${room.id}">${fmtAMD(live.grandTotal)}</div><div class="sub" data-sub-id="${room.id}">Խաղ ${fmtAMD(live.gameRaw)}${live.itemsTotal>0?' + Ապր. '+fmtAMD(live.itemsTotal):''}</div></div></div>${chips}<div class="room-actions"><button type="button" class="btn btn-secondary" data-action="order-room" data-id="${room.id}">+ Ապրանք${itemsCount>0?' ('+itemsCount+')':''}</button><button type="button" class="btn btn-finish" data-action="finish-room" data-id="${room.id}">Ավարտել</button></div><div class="room-sub-actions"><span>Սկսել է․ ${fmtTimeFromTs(room.startTs)}</span><button type="button" class="text-link-btn" data-action="edit-room" data-id="${room.id}">Փոխել ժամը / գինը</button></div></div>`;
+        }).join('');
+        updateSummaryStrip(nowTs);
+        updateBarCartFooter(nowTs);
+      }
+
+      const barRoomPicker = document.getElementById('barRoomPicker');
+      const barGrid = document.getElementById('barGrid');
+      const barCartBtn = document.getElementById('barCartBtn');
+      const barSearchInput = document.getElementById('barSearchInput');
+
+      function updateBarCartFooter(nowTs) {
+        if (document.getElementById('panel-bar').classList.contains('hidden')) { barCartBtn.classList.add('hidden'); return; }
+        const room = state.rooms.find((r) => r.id === selectedBarRoomId) || state.rooms[0];
+        const itemsTotal = getRoomItemsTotal(room), itemsCount = getRoomItemsList(room).reduce((s,it)=>s+it.qty,0);
+        const live = getRoomLive(room, nowTs || Date.now());
+        if (room.active || itemsCount > 0) {
+          barCartBtn.classList.remove('hidden');
+          document.getElementById('barCartTitle').textContent = room.name + (itemsCount > 0 ? ' • ' + itemsCount + ' ապրանք' : '');
+          document.getElementById('barCartSub').textContent = room.active ? 'Խաղ ' + fmtAMD(live.gameRaw) + (itemsTotal>0?' + Ապր. '+fmtAMD(itemsTotal):'') : 'Սեղմիր հաշիվը տեսնելու համար';
+          document.getElementById('barCartTotal').textContent = fmtAMD(room.active ? live.grandTotal : itemsTotal);
+        } else barCartBtn.classList.add('hidden');
+      }
+
+      function renderBar() {
+        const room = state.rooms.find((r) => r.id === selectedBarRoomId) || state.rooms[0];
+        selectedBarRoomId = room.id;
+        document.getElementById('barRoomStatusHint').textContent = room.active ? room.name + '՝ Ակտիվ' : room.name + '՝ Ազատ է';
+        barRoomPicker.innerHTML = state.rooms.map((r) => {
+          const cnt = getRoomItemsList(r).reduce((s,it)=>s+it.qty,0);
+          return `<button type="button" class="rp-pill ${r.id===selectedBarRoomId?'selected':''} ${r.active?'is-active':''}" data-bar-room="${r.id}"><span class="dot"></span><span>${esc(r.name)}${cnt>0?' ('+cnt+')':''}</span></button>`;
+        }).join('');
+        const q = barSearchQuery.trim().toLowerCase();
+        const filtered = q ? state.products.filter((p) => p.name.toLowerCase().includes(q)) : state.products;
+        barGrid.innerHTML = filtered.length ? filtered.map((p) => {
+          const qty = room.items?.[p.id]?.qty || 0;
+          const ctrl = qty > 0 ? `<div class="y-stepper"><button type="button" data-bar-op="-1" data-pid="${esc(p.id)}">−</button><span>${qty}</span><button type="button" data-bar-op="1" data-pid="${esc(p.id)}">+</button></div>`
+                               : `<button type="button" class="y-add-btn" data-bar-op="1" data-pid="${esc(p.id)}">+ Ավելացնել</button>`;
+          return `<div class="y-card ${qty>0?'in-cart':''}"><div><div class="y-thumb">🛒${qty>0?'<span class="y-qty-badge">×'+qty+'</span>':''}</div><div class="y-title" style="margin-top:8px;">${esc(p.name)}</div><div class="y-price">${fmtAMD(p.price)}</div></div>${ctrl}</div>`;
+        }).join('') : '<div class="empty-state" style="grid-column:1/-1;">Ապրանք չի գտնվել։</div>';
+        updateBarCartFooter(Date.now());
+      }
+
+      barRoomPicker.addEventListener('click', (e) => { const b = e.target.closest('[data-bar-room]'); if (b) { selectedBarRoomId = Number(b.dataset.barRoom); renderBar(); } });
+      barSearchInput.addEventListener('input', () => { barSearchQuery = barSearchInput.value; renderBar(); });
+      barGrid.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-bar-op]'); if (!b) return;
+        const room = state.rooms.find((r) => r.id === selectedBarRoomId);
+        const prod = state.products.find((p) => p.id === b.dataset.pid);
+        if (!room || !prod) return;
+        room.items = room.items || {};
+        const next = Math.max(0, (room.items[prod.id]?.qty || 0) + Number(b.dataset.barOp));
+        if (next === 0) delete room.items[prod.id]; else room.items[prod.id] = { name: prod.name, price: prod.price, cost: prod.cost || 0, qty: next };
+        saveState(); renderBar(); renderRooms();
+      });
+
+      barCartBtn.addEventListener('click', () => {
+        const room = state.rooms.find((r) => r.id === selectedBarRoomId); if (!room) return;
+        if (room.active) return openBillModal(room.id);
+        const items = getRoomItemsList(room); if (!items.length) return;
+        const total = getRoomItemsTotal(room);
+        billRoomId = room.id;
+        billSnapshot = { roomName: room.name, start: getNowHHMM(), end: getNowHHMM(), durationText: 'Միայն բար', rate: 0, gameRaw: 0, itemsTotal: total, items, total };
+        document.getElementById('billTitle').textContent = room.name + ' — Բարի հաշիվը';
+        document.getElementById('billLines').innerHTML = items.map((it)=>`<div class="bill-line"><span>${esc(it.name)} ×${it.qty}</span><strong>${fmtAMD(it.price*it.qty)}</strong></div>`).join('');
+        document.getElementById('billGrandTotal').textContent = fmtAMD(total);
+        billModal.classList.remove('hidden');
+      });
+
+      function tickTimers() {
+        const nowTs = Date.now();
+        state.rooms.forEach((room) => {
+          if (!room.active) return;
+          const live = getRoomLive(room, nowTs);
+          const t = document.querySelector('[data-timer-id="'+room.id+'"]'), tot = document.querySelector('[data-total-id="'+room.id+'"]'), sub = document.querySelector('[data-sub-id="'+room.id+'"]');
+          if (t) t.textContent = fmtHMS(live.elapsedMs);
+          if (tot) tot.textContent = fmtAMD(live.grandTotal);
+          if (sub) sub.textContent = 'Խաղ ' + fmtAMD(live.gameRaw) + (live.itemsTotal>0?' + Ապր. '+fmtAMD(live.itemsTotal):'');
+        });
+        updateSummaryStrip(nowTs);
+      }
+
+      roomsListEl.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-action]'); if (!b) return;
+        const room = state.rooms.find((r) => r.id === Number(b.dataset.id)); if (!room) return;
+        if (b.dataset.action === 'start-room') { room.active = true; room.startTs = Date.now(); room.items = {}; saveState(); renderRooms(); }
+        else if (b.dataset.action === 'order-room') openOrderModal(room.id);
+        else if (b.dataset.action === 'edit-room') openRoomEditModal(room.id);
+        else if (b.dataset.action === 'finish-room') openBillModal(room.id);
+      });
+
+      const orderModal = document.getElementById('orderModal'), orderModalBody = document.getElementById('orderModalBody');
+      function openOrderModal(id) { orderRoomId = id; document.getElementById('orderModalTitle').textContent = state.rooms.find((r)=>r.id===id).name + ' — Ապրանքներ'; renderOrderModal(); orderModal.classList.remove('hidden'); }
+      function renderOrderModal() {
+        const room = state.rooms.find((r) => r.id === orderRoomId);
+        orderModalBody.innerHTML = state.products.map((p) => {
+          const qty = room.items?.[p.id]?.qty || 0;
+          return `<div class="qty-row"><div><div style="font-weight:800;">${esc(p.name)}</div><div style="font-size:12px;color:var(--text-muted);">${fmtAMD(p.price)}</div></div><div class="qty-controls"><button type="button" class="qty-btn" data-qty-op="-1" data-pid="${esc(p.id)}">−</button><span class="qty-val">${qty}</span><button type="button" class="qty-btn plus" data-qty-op="1" data-pid="${esc(p.id)}">+</button></div></div>`;
+        }).join('');
+      }
+      orderModalBody.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-qty-op]'); if (!b) return;
+        const room = state.rooms.find((r) => r.id === orderRoomId), prod = state.products.find((p) => p.id === b.dataset.pid);
+        room.items = room.items || {};
+        const next = Math.max(0, (room.items[prod.id]?.qty || 0) + Number(b.dataset.qtyOp));
+        if (next === 0) delete room.items[prod.id]; else room.items[prod.id] = { name: prod.name, price: prod.price, cost: prod.cost||0, qty: next };
+        saveState(); renderOrderModal(); renderRooms();
+      });
+      document.getElementById('closeOrderModal').onclick = () => orderModal.classList.add('hidden');
+      document.getElementById('doneOrderModal').onclick = () => orderModal.classList.add('hidden');
+
+      const roomEditModal = document.getElementById('roomEditModal');
+      function openRoomEditModal(id) {
+        editRoomId = id; const r = state.rooms.find((x)=>x.id===id);
+        document.getElementById('roomEditTitle').textContent = r.name + ' — Կարգավորում';
+        document.getElementById('roomNameInput').value = r.name;
+        document.getElementById('roomRateInput').value = r.rate;
+        document.getElementById('roomStartWrap').style.display = r.active && r.startTs ? 'block' : 'none';
+        if (r.active && r.startTs) document.getElementById('roomStartEditInput').value = fmtTimeFromTs(r.startTs);
+        roomEditModal.classList.remove('hidden');
+      }
+      document.getElementById('saveRoomEditBtn').onclick = () => {
+        const r = state.rooms.find((x)=>x.id===editRoomId);
+        const n = document.getElementById('roomNameInput').value.trim(); if (n) r.name = n;
+        const rate = parseFloat(document.getElementById('roomRateInput').value); if (!isNaN(rate) && rate >= 0) r.rate = rate;
+        if (r.active) {
+          const mins = parseHHMM(document.getElementById('roomStartEditInput').value);
+          if (mins !== null) { const d = new Date(); d.setHours(Math.floor(mins/60), mins%60, 0, 0); if (d.getTime() > Date.now()) d.setDate(d.getDate()-1); r.startTs = d.getTime(); }
+        }
+        saveState(); renderRooms(); roomEditModal.classList.add('hidden');
+      };
+      document.getElementById('closeRoomEditModal').onclick = () => roomEditModal.classList.add('hidden');
+      document.getElementById('cancelRoomEditBtn').onclick = () => roomEditModal.classList.add('hidden');
+
+      const billModal = document.getElementById('billModal');
+      function openBillModal(id) {
+        const r = state.rooms.find((x)=>x.id===id); if (!r || !r.active) return;
+        billRoomId = id; const nowTs = Date.now(), live = getRoomLive(r, nowTs), items = getRoomItemsList(r);
+        billSnapshot = { roomName: r.name, start: fmtTimeFromTs(r.startTs), end: fmtTimeFromTs(nowTs), durationText: fmtDurationMin(Math.max(1, Math.round(live.elapsedMs/60000))), rate: r.rate, gameRaw: Math.round(live.gameRaw), itemsTotal: live.itemsTotal, items, total: live.grandTotal };
+        document.getElementById('billTitle').textContent = r.name + ' — Հաշիվը';
+        document.getElementById('billLines').innerHTML = `<div class="bill-line"><span>Ժամանակ</span><strong>${billSnapshot.start} – ${billSnapshot.end} (${billSnapshot.durationText})</strong></div><div class="bill-line"><span>Խաղ</span><strong>${fmtAMD(billSnapshot.gameRaw)}</strong></div>` + items.map((it)=>`<div class="bill-line"><span>${esc(it.name)} ×${it.qty}</span><strong>${fmtAMD(it.price*it.qty)}</strong></div>`).join('');
+        document.getElementById('billGrandTotal').textContent = fmtAMD(billSnapshot.total);
+        billModal.classList.remove('hidden');
+      }
+      document.getElementById('confirmPayBtn').onclick = () => {
+        const r = state.rooms.find((x)=>x.id===billRoomId); if (!r || !billSnapshot) return;
+        state.history.unshift({ id: String(Date.now()), roomName: billSnapshot.roomName, start: billSnapshot.start, end: billSnapshot.end, durationText: billSnapshot.durationText, rate: billSnapshot.rate, gameAmount: billSnapshot.gameRaw, itemsAmount: billSnapshot.itemsTotal, items: billSnapshot.items, total: billSnapshot.total });
+        r.active = false; r.startTs = null; r.items = {}; billSnapshot = null;
+        saveState(); renderRooms(); renderHistory(); renderBar(); billModal.classList.add('hidden'); showToast('Փակվեց');
+      };
+      document.getElementById('copyBillBtn').onclick = () => {
+        if (!billSnapshot) return;
+        const txt = `PS Club — ${billSnapshot.roomName}\nԽաղ: ${fmtAMD(billSnapshot.gameRaw)}\nԸնդհանուր: ${fmtAMD(billSnapshot.total)}`;
+        navigator.clipboard?.writeText(txt).catch(()=>{});
+        showToast('Պատճենվեց');
+      };
+      document.getElementById('closeBillModal').onclick = () => billModal.classList.add('hidden');
+      document.getElementById('keepRunningBtn').onclick = () => billModal.classList.add('hidden');
+
+      const prodNameInput = document.getElementById('prodNameInput'), prodPriceInput = document.getElementById('prodPriceInput'), prodCostInput = document.getElementById('prodCostInput'), saveProdBtn = document.getElementById('saveProdBtn'), cancelProdEditBtn = document.getElementById('cancelProdEditBtn'), productsList = document.getElementById('productsList');
+      function resetProdForm() { editingProductId = null; saveProdBtn.textContent = 'Ավելացնել ապրանք'; cancelProdEditBtn.style.display = 'none'; prodNameInput.value = ''; prodPriceInput.value = ''; prodCostInput.value = ''; }
+      function renderProducts() {
+        document.getElementById('prodCount').textContent = state.products.length;
+        productsList.innerHTML = state.products.map((p) => `<div class="product-row"><div class="product-info"><div class="product-name">${esc(p.name)}</div><div class="product-sub">Գին․ ${fmtAMD(p.price)}</div></div><div class="product-actions"><button type="button" class="icon-btn" data-prod-edit="${esc(p.id)}">✎</button><button type="button" class="icon-btn del" data-prod-del="${esc(p.id)}">×</button></div></div>`).join('');
+      }
+      saveProdBtn.onclick = () => {
+        const name = prodNameInput.value.trim(), price = parseFloat(prodPriceInput.value), cost = parseFloat(prodCostInput.value) || 0;
+        if (!name || isNaN(price)) return showToast('Լրացրու անունն ու գինը');
+        if (editingProductId) { const t = state.products.find((p)=>p.id===editingProductId); Object.assign(t, { name, price, cost }); }
+        else state.products.unshift({ id: 'p_' + Date.now(), name, price, cost });
+        saveState(); resetProdForm(); renderProducts(); renderBar();
+      };
+      cancelProdEditBtn.onclick = resetProdForm;
+      productsList.addEventListener('click', (e) => {
+        const ed = e.target.closest('[data-prod-edit]'), del = e.target.closest('[data-prod-del]');
+        if (ed) { const p = state.products.find((x)=>x.id===ed.dataset.prodEdit); editingProductId = p.id; prodNameInput.value = p.name; prodPriceInput.value = p.price; prodCostInput.value = p.cost||''; saveProdBtn.textContent = 'Պահպանել'; cancelProdEditBtn.style.display = 'inline-flex'; }
+        if (del) { state.products = state.products.filter((x)=>x.id!==del.dataset.prodDel); saveState(); renderProducts(); renderBar(); }
+      });
+
+      const historyList = document.getElementById('historyList'), confirmModal = document.getElementById('confirmModal');
+      function renderHistory() {
+        document.getElementById('sumTotal').textContent = fmtAMD(state.history.reduce((s,h)=>s+(h.total||0),0));
+        document.getElementById('sumGame').textContent = fmtAMD(state.history.reduce((s,h)=>s+(h.gameAmount||0),0));
+        document.getElementById('sumItems').textContent = fmtAMD(state.history.reduce((s,h)=>s+(h.itemsAmount||0),0));
+        document.getElementById('sumCount').textContent = state.history.length;
+        historyList.innerHTML = state.history.length ? state.history.map((h) => `<div class="history-item"><div class="h-left"><div class="h-title"><span class="h-tag">${esc(h.roomName)}</span><span>${esc(h.start)} – ${esc(h.end)}</span></div><div class="h-meta">${esc(h.durationText)} • Խաղ ${fmtAMD(h.gameAmount)}</div></div><div class="h-right"><div class="h-price">${fmtAMD(h.total)}</div><button type="button" class="icon-btn del" data-hist-del="${esc(h.id)}">×</button></div></div>`).join('') : '<div class="empty-state">Պատմությունը դատարկ է։</div>';
+      }
+      historyList.addEventListener('click', (e) => { const b = e.target.closest('[data-hist-del]'); if (!b) return; state.history = state.history.filter((h)=>h.id!==b.dataset.histDel); saveState(); renderHistory(); updateSummaryStrip(Date.now()); });
+      document.getElementById('clearHistoryBtn').onclick = () => confirmModal.classList.remove('hidden');
+      document.getElementById('modalCancel').onclick = () => confirmModal.classList.add('hidden');
+      document.getElementById('modalConfirm').onclick = () => { state.history = []; saveState(); renderHistory(); updateSummaryStrip(Date.now()); confirmModal.classList.add('hidden'); };
+
+      loadState(); renderRooms(); renderBar(); renderProducts(); renderHistory(); setInterval(tickTimers, 1000);
+    })();
+  </script>
+</body>
+</html>
