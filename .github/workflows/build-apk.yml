@@ -1,0 +1,46 @@
+name: Build APK (HTML + Java + Gradle)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Copy www/index.html into Android assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          if [ -f www/index.html ]; then
+            cp -r www/* android/app/src/main/assets/www/
+          else
+            cp index.html android/app/src/main/assets/www/
+          fi
+
+      - name: Setup Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps-club-java-gradle-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
