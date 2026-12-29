@@ -5,7 +5,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="PS Club Մենեջեր"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="PS Club"
         android:theme="@style/Theme.AppCompat.NoActionBar">
         <activity
             android:name=".MainActivity"
